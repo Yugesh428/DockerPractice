@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🐳 Docker Practice Lab</title>
+    <style>
+      /* ── reset & base ── */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(145deg, #0b1a2b 0%, #0f243b 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 1.5rem;
+      }
+
+      /* ── card ── */
+      .card {
+        max-width: 720px;
+        width: 100%;
+        background: rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-radius: 2.5rem;
+        padding: 2.5rem 2rem;
+        box-shadow:
+          0 30px 60px rgba(0, 0, 0, 0.6),
+          inset 0 1px 1px rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        transition: transform 0.25s ease;
+      }
+
+      .card:hover {
+        transform: translateY(-4px);
+      }
+
+      /* ── header ── */
+      .header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1.75rem;
+      }
+
+      .header .logo {
+        font-size: 2.8rem;
+        line-height: 1;
+      }
+
+      .header h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #f0f6fc;
+        letter-spacing: -0.5px;
+      }
+
+      .header h1 span {
+        color: #60b0f4;
+      }
+
+      .badge {
+        margin-left: auto;
+        background: rgba(96, 176, 244, 0.18);
+        color: #8ac4ff;
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        padding: 0.3rem 1rem;
+        border-radius: 40px;
+        border: 1px solid rgba(96, 176, 244, 0.25);
+        backdrop-filter: blur(4px);
+      }
+
+      /* ── status row ── */
+      .status-row {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 60px;
+        padding: 0.6rem 1.5rem 0.6rem 1.8rem;
+        margin-bottom: 2rem;
+        border: 1px solid rgba(255, 255, 255, 0.04);
+      }
+
+      .status-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #4ade80;
+        box-shadow: 0 0 12px rgba(74, 222, 128, 0.5);
+        transition:
+          background 0.3s,
+          box-shadow 0.3s;
+        flex-shrink: 0;
+      }
+
+      .status-dot.degraded {
+        background: #facc15;
+        box-shadow: 0 0 12px rgba(250, 204, 21, 0.5);
+      }
+
+      .status-dot.down {
+        background: #f87171;
+        box-shadow: 0 0 12px rgba(248, 113, 113, 0.5);
+      }
+
+      .status-label {
+        color: #cddcec;
+        font-weight: 500;
+        font-size: 0.95rem;
+      }
+
+      .status-label strong {
+        color: #f0f6fc;
+        font-weight: 600;
+      }
+
+      .status-timestamp {
+        margin-left: auto;
+        color: #7a95b0;
+        font-size: 0.8rem;
+        font-weight: 400;
+        letter-spacing: 0.2px;
+      }
+
+      /* ── info grid ── */
+      .info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-bottom: 2rem;
+      }
+
+      .info-item {
+        background: rgba(0, 0, 0, 0.25);
+        border-radius: 1.2rem;
+        padding: 1.2rem 1.2rem 1rem;
+        border: 1px solid rgba(255, 255, 255, 0.03);
+        transition: background 0.2s;
+      }
+
+      .info-item:hover {
+        background: rgba(0, 0, 0, 0.35);
+      }
+
+      .info-item .label {
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: #7a95b0;
+        font-weight: 600;
+        margin-bottom: 0.3rem;
+      }
+
+      .info-item .value {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: #f0f6fc;
+        font-family: "SF Mono", "Fira Code", monospace;
+      }
+
+      .info-item .value .sub {
+        font-size: 0.8rem;
+        font-weight: 400;
+        color: #7a95b0;
+        margin-left: 0.3rem;
+      }
+
+      /* ── action buttons ── */
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin: 1.5rem 0 1.8rem;
+      }
+
+      .btn {
+        flex: 1 0 auto;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        color: #cddcec;
+        font-weight: 500;
+        font-size: 0.9rem;
+        padding: 0.8rem 1.5rem;
+        border-radius: 60px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        backdrop-filter: blur(4px);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        font-family: inherit;
+      }
+
+      .btn-primary {
+        background: #1e6f9f;
+        border-color: #2a8bc7;
+        color: #fff;
+        box-shadow: 0 4px 16px rgba(30, 111, 159, 0.25);
+      }
+
+      .btn-primary:hover {
+        background: #2580b8;
+        border-color: #3a9bdb;
+        transform: scale(1.02);
+        box-shadow: 0 6px 24px rgba(30, 111, 159, 0.35);
+      }
+
+      .btn-primary:active {
+        transform: scale(0.97);
+      }
+
+      .btn-outline {
+        background: transparent;
+        border-color: rgba(255, 255, 255, 0.08);
+      }
+
+      .btn-outline:hover {
+        background: rgba(255, 255, 255, 0.06);
+        border-color: rgba(255, 255, 255, 0.18);
+      }
+
+      .btn-danger {
+        background: rgba(248, 113, 113, 0.12);
+        border-color: rgba(248, 113, 113, 0.2);
+        color: #fca5a5;
+      }
+
+      .btn-danger:hover {
+        background: rgba(248, 113, 113, 0.2);
+        border-color: rgba(248, 113, 113, 0.35);
+      }
+
+      .btn:disabled {
+        opacity: 0.4;
+        pointer-events: none;
+        filter: grayscale(0.4);
+      }
+
+      /* ── log / output ── */
+      .log-area {
+        background: rgba(0, 0, 0, 0.5);
+        border-radius: 1.2rem;
+        padding: 1rem 1.2rem;
+        margin-top: 0.25rem;
+        min-height: 72px;
+        border: 1px solid rgba(255, 255, 255, 0.03);
+        font-family: "SF Mono", "Fira Code", monospace;
+        font-size: 0.8rem;
+        color: #a8c4df;
+        line-height: 1.6;
+        transition: min-height 0.2s;
+        overflow-y: auto;
+        max-height: 180px;
+      }
+
+      .log-area .log-line {
+        opacity: 0.9;
+      }
+
+      .log-area .log-line .time {
+        color: #5a7a94;
+        margin-right: 0.6rem;
+        user-select: none;
+      }
+
+      .log-area .log-line .emoji {
+        margin-right: 0.3rem;
+      }
+
+      .log-empty {
+        color: #4a6a84;
+        font-style: italic;
+        font-family: "Segoe UI", sans-serif;
+      }
+
+      /* ── footer ── */
+      .footer {
+        margin-top: 1.75rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.75rem;
+        color: #3d5f7a;
+        border-top: 1px solid rgba(255, 255, 255, 0.04);
+        padding-top: 1.25rem;
+      }
+
+      .footer .docker-cmd {
+        background: rgba(0, 0, 0, 0.35);
+        padding: 0.3rem 1rem;
+        border-radius: 40px;
+        font-family: "SF Mono", "Fira Code", monospace;
+        font-size: 0.7rem;
+        color: #6b95b5;
+        letter-spacing: 0.2px;
+        border: 1px solid rgba(255, 255, 255, 0.04);
+      }
+
+      .footer .docker-cmd span {
+        color: #8ac4ff;
+      }
+
+      /* ── responsive ── */
+      @media (max-width: 540px) {
+        .card {
+          padding: 1.8rem 1.2rem;
+        }
+        .header h1 {
+          font-size: 1.4rem;
+        }
+        .header .logo {
+          font-size: 2rem;
+        }
+        .info-grid {
+          grid-template-columns: 1fr;
+        }
+        .status-row {
+          flex-wrap: wrap;
+          gap: 0.4rem;
+          padding: 0.6rem 1rem;
+        }
+        .status-timestamp {
+          margin-left: 0;
+          width: 100%;
+          text-align: right;
+          font-size: 0.7rem;
+        }
+        .actions .btn {
+          flex: 1 1 100%;
+        }
+        .badge {
+          font-size: 0.55rem;
+          padding: 0.2rem 0.7rem;
+        }
+        .footer {
+          flex-direction: column;
+          gap: 0.6rem;
+          align-items: flex-start;
+        }
+      }
+
+      /* ── scrollbar ── */
+      .log-area::-webkit-scrollbar {
+        width: 4px;
+      }
+      .log-area::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .log-area::-webkit-scrollbar-thumb {
+        background: #2a4a66;
+        border-radius: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <!-- Header -->
+      <div class="header">
+        <span class="logo">🐳</span>
+        <h1>Docker <span>Lab</span></h1>
+        <span class="badge">⚡ live</span>
+      </div>
+
+      <!-- Status -->
+      <div class="status-row">
+        <span class="status-dot" id="statusDot"></span>
+        <span class="status-label">
+          <strong id="statusText">Running</strong> · container health
+        </span>
+        <span class="status-timestamp" id="statusTime">—</span>
+      </div>
+
+      <!-- Info Grid -->
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="label">🐋 Container</div>
+          <div class="value" id="containerName">docker-lab</div>
+        </div>
+        <div class="info-item">
+          <div class="label">📦 Image</div>
+          <div class="value" id="imageName">
+            nginx<span class="sub">(custom)</span>
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="label">🔄 Uptime</div>
+          <div class="value" id="uptime">00:00:00</div>
+        </div>
+        <div class="info-item">
+          <div class="label">📊 Requests</div>
+          <div class="value" id="requestCount">0</div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="actions">
+        <button class="btn btn-primary" id="btnHealth">🩺 Health Check</button>
+        <button class="btn btn-outline" id="btnPing">📡 Ping</button>
+        <button class="btn btn-danger" id="btnReset">⟳ Reset</button>
+      </div>
+
+      <!-- Log -->
+      <div class="log-area" id="logArea">
+        <div class="log-empty">⏳ waiting for activity …</div>
+      </div>
+
+      <!-- Footer -->
+      <div class="footer">
+        <span>🐳 Docker Practice · GitHub Ready</span>
+        <span class="docker-cmd"> <span>$</span> docker build -t lab . </span>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        // ── DOM refs ──
+        const statusDot = document.getElementById("statusDot");
+        const statusText = document.getElementById("statusText");
+        const statusTime = document.getElementById("statusTime");
+        const containerName = document.getElementById("containerName");
+        const imageName = document.getElementById("imageName");
+        const uptimeEl = document.getElementById("uptime");
+        const requestCountEl = document.getElementById("requestCount");
+        const logArea = document.getElementById("logArea");
+        const btnHealth = document.getElementById("btnHealth");
+        const btnPing = document.getElementById("btnPing");
+        const btnReset = document.getElementById("btnReset");
+
+        // ── state ──
+        let startTime = Date.now();
+        let requestCount = 0;
+        let healthStatus = "healthy"; // 'healthy' | 'degraded' | 'down'
+        let logEntries = [];
+
+        // ── helpers ──
+        function formatTime(ms) {
+          const totalSec = Math.floor(ms / 1000);
+          const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+          const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+          const s = String(totalSec % 60).padStart(2, "0");
+          return `${h}:${m}:${s}`;
+        }
+
+        function getTimestamp() {
+          return new Date().toLocaleTimeString("en-US", { hour12: false });
+        }
+
+        function setStatus(state, label) {
+          healthStatus = state;
+          statusDot.className = "status-dot";
+          if (state === "healthy") {
+            statusDot.classList.add("healthy");
+          } else if (state === "degraded") {
+            statusDot.classList.add("degraded");
+          } else if (state === "down") {
+            statusDot.classList.add("down");
+          }
+          statusText.textContent = label || "Unknown";
+          statusTime.textContent = getTimestamp();
+        }
+
+        function addLog(message, emoji = "📌") {
+          const time = getTimestamp();
+          const entry = { time, message, emoji };
+          logEntries.push(entry);
+          renderLog();
+        }
+
+        function renderLog() {
+          if (logEntries.length === 0) {
+            logArea.innerHTML = `<div class="log-empty">⏳ waiting for activity …</div>`;
+            return;
+          }
+          // show last 20 entries
+          const slice = logEntries.slice(-20);
+          let html = "";
+          for (const e of slice) {
+            html += `<div class="log-line">
+                                <span class="time">[${e.time}]</span>
+                                <span class="emoji">${e.emoji}</span>
+                                ${e.message}
+                            </div>`;
+          }
+          logArea.innerHTML = html;
+          logArea.scrollTop = logArea.scrollHeight;
+        }
+
+        function updateUptime() {
+          const elapsed = Date.now() - startTime;
+          uptimeEl.textContent = formatTime(elapsed);
+        }
+
+        function updateRequestCount() {
+          requestCountEl.textContent = requestCount;
+        }
+
+        // ── actions ──
+        function healthCheck() {
+          requestCount += 1;
+          updateRequestCount();
+          addLog("Running health check…", "🩺");
+
+          // simulate async check
+          btnHealth.disabled = true;
+          btnHealth.textContent = "⏳ Checking…";
+
+          const delay = 400 + Math.random() * 600;
+          setTimeout(() => {
+            const roll = Math.random();
+            let state, label;
+            if (roll < 0.65) {
+              state = "healthy";
+              label = "Healthy ✓";
+              addLog("All systems operational", "✅");
+            } else if (roll < 0.88) {
+              state = "degraded";
+              label = "Degraded ⚠️";
+              addLog("High latency detected — investigating", "⚠️");
+            } else {
+              state = "down";
+              label = "Down ✗";
+              addLog("Service unreachable — restart recommended", "🚨");
+            }
+            setStatus(state, label);
+            btnHealth.disabled = false;
+            btnHealth.textContent = "🩺 Health Check";
+          }, delay);
+        }
+
+        function ping() {
+          requestCount += 1;
+          updateRequestCount();
+          const latency = (40 + Math.random() * 80).toFixed(0);
+          addLog(`Pong! latency ${latency}ms`, "📡");
+          // quick status flicker
+          const orig = statusDot.className;
+          statusDot.classList.add("degraded");
+          setTimeout(() => {
+            statusDot.className = orig;
+          }, 200);
+        }
+
+        function resetLab() {
+          requestCount = 0;
+          updateRequestCount();
+          logEntries = [];
+          renderLog();
+          startTime = Date.now();
+          setStatus("healthy", "Running");
+          addLog("Container reset — fresh start", "⟳");
+          // reset image/container name for fun
+          const names = ["docker-lab", "playground", "sandbox", "dev-env"];
+          containerName.textContent =
+            names[Math.floor(Math.random() * names.length)];
+          const images = [
+            "nginx:custom",
+            "alpine:latest",
+            "node:18-slim",
+            "python:3.11-slim",
+          ];
+          imageName.innerHTML =
+            images[Math.floor(Math.random() * images.length)] +
+            '<span class="sub">(custom)</span>';
+          addLog(`Image set to ${imageName.textContent.trim()}`, "📦");
+        }
+
+        // ── init ──
+        function init() {
+          setStatus("healthy", "Running");
+          addLog("Container started successfully", "🚀");
+          addLog("Ready for Docker practice!", "🐳");
+          updateUptime();
+          updateRequestCount();
+
+          // auto-update uptime
+          setInterval(updateUptime, 1000);
+
+          // event listeners
+          btnHealth.addEventListener("click", healthCheck);
+          btnPing.addEventListener("click", ping);
+          btnReset.addEventListener("click", resetLab);
+
+          // bonus: click on container name to "rename"
+          containerName.addEventListener("click", function () {
+            const names = [
+              "docker-lab",
+              "playground",
+              "sandbox",
+              "dev-env",
+              "testbed",
+            ];
+            const current = this.textContent;
+            let next = names[Math.floor(Math.random() * names.length)];
+            while (next === current && names.length > 1) {
+              next = names[Math.floor(Math.random() * names.length)];
+            }
+            this.textContent = next;
+            addLog(`Container renamed to "${next}"`, "🏷️");
+          });
+        }
+
+        // go
+        init();
+      })();
+    </script>
+  </body>
+</html>
